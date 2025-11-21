@@ -1,0 +1,324 @@
+Student.java
+public class Student {
+    private String studentId;
+    private String name;
+    private String classOrGrade;
+
+    public Student(String studentId, String name, String classOrGrade) {
+        this.studentId = studentId;
+        this.name = name;
+        this.classOrGrade = classOrGrade;
+    }
+
+    public String getStudentId() {
+        return studentId;
+    }
+    public void setStudentId(String studentId) {
+        this.studentId = studentId;
+    }
+
+    public String getName() {
+        return name;
+    }
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getClassOrGrade() {
+        return classOrGrade;
+    }
+    public void setClassOrGrade(String classOrGrade) {
+        this.classOrGrade = classOrGrade;
+    }
+
+    @Override
+    public String toString() {
+        return studentId + " - " + name + " (" + classOrGrade + ")";
+    }
+}
+
+Exam.java
+import java.util.*;
+
+public class Exam {
+    private String examId;
+    private String title;
+    private List<String> subjects;
+
+    public Exam(String examId, String title, List<String> subjects) {
+        this.examId = examId;
+        this.title = title;
+        this.subjects = subjects;
+    }
+
+    public String getExamId() {
+        return examId;
+    }
+    public String getTitle() {
+        return title;
+    }
+    public List<String> getSubjects() {
+        return subjects;
+    }
+
+    @Override
+    public String toString() {
+        return examId + " - " + title + " Subjects: " + subjects;
+    }
+}
+
+Result.java
+import java.util.*;
+
+public class Result {
+    private String studentId;
+    private String examId;
+    private Map<String, Double> marks;
+
+    public Result(String studentId, String examId) {
+        this.studentId = studentId;
+        this.examId = examId;
+        this.marks = new HashMap<>();
+    }
+
+    public String getStudentId() {
+        return studentId;
+    }
+    public String getExamId() {
+        return examId;
+    }
+    public Map<String, Double> getMarks() {
+        return marks;
+    }
+
+    public void addMark(String subject, double score) {
+        marks.put(subject, score);
+    }
+
+    public double getTotal() {
+        double total = 0;
+        for (Double m : marks.values()) total += m;
+        return total;
+    }
+
+    public double getPercentage() {
+        return marks.size() == 0 ? 0 : getTotal() / marks.size();
+    }
+
+    public String getGrade() {
+        double p = getPercentage();
+        if (p >= 90) return "A";
+        else if (p >= 75) return "B";
+        else if (p >= 60) return "C";
+        else if (p >= 45) return "D";
+        else return "F";
+    }
+}
+
+ExamManager.java
+import java.util.*;
+
+public class ExamManager {
+
+    private Map<String, Student> students = new HashMap<>();
+    private Map<String, Exam> exams = new HashMap<>();
+    private List<Result> results = new ArrayList<>();
+    private Scanner sc = new Scanner(System.in);
+
+    // -------------------- STUDENT MANAGEMENT --------------------
+
+    public void addStudent() {
+        System.out.print("Enter Student ID: ");
+        String id = sc.nextLine();
+        System.out.print("Enter Student Name: ");
+        String name = sc.nextLine();
+        System.out.print("Enter Class/Grade: ");
+        String grade = sc.nextLine();
+
+        students.put(id, new Student(id, name, grade));
+        System.out.println("Student added successfully!");
+    }
+
+    public void viewStudents() {
+        if (students.isEmpty()) {
+            System.out.println("No students found.");
+            return;
+        }
+        for (Student s : students.values()) {
+            System.out.println(s);
+        }
+    }
+
+    public Student findStudent(String id) {
+        return students.get(id);
+    }
+
+    // -------------------- EXAM MANAGEMENT --------------------
+
+    public void addExam() {
+        System.out.print("Enter Exam ID: ");
+        String eid = sc.nextLine();
+        System.out.print("Enter Exam Name: ");
+        String title = sc.nextLine();
+
+        System.out.print("How many subjects? ");
+        int count = Integer.parseInt(sc.nextLine());
+
+        List<String> subjects = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            System.out.print("Enter subject name: ");
+            subjects.add(sc.nextLine());
+        }
+
+        exams.put(eid, new Exam(eid, title, subjects));
+        System.out.println("Exam added successfully!");
+    }
+
+    public void viewExams() {
+        if (exams.isEmpty()) {
+            System.out.println("No exams found.");
+            return;
+        }
+        for (Exam e : exams.values()) {
+            System.out.println(e);
+        }
+    }
+
+    public Exam findExam(String id) {
+        return exams.get(id);
+    }
+
+    // -------------------- MARKS ENTRY --------------------
+
+    public void enterMarks() {
+        System.out.print("Enter Student ID: ");
+        String sid = sc.nextLine();
+        Student st = findStudent(sid);
+        if (st == null) {
+            System.out.println("Student not found!");
+            return;
+        }
+
+        System.out.print("Enter Exam ID: ");
+        String eid = sc.nextLine();
+        Exam ex = findExam(eid);
+        if (ex == null) {
+            System.out.println("Exam not found!");
+            return;
+        }
+
+        Result res = new Result(sid, eid);
+        for (String sub : ex.getSubjects()) {
+            System.out.print("Enter marks for " + sub + ": ");
+            double m = Double.parseDouble(sc.nextLine());
+            if (m < 0 || m > 100) {
+                System.out.println("Invalid marks! Try again.");
+                return;
+            }
+            res.addMark(sub, m);
+        }
+        results.add(res);
+        System.out.println("Marks recorded successfully!");
+    }
+
+    public Result findResult(String studentId, String examId) {
+        for (Result r : results) {
+            if (r.getStudentId().equals(studentId) && r.getExamId().equals(examId)) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    // -------------------- STUDENT RESULT VIEW --------------------
+
+    public void viewStudentResult() {
+        System.out.print("Enter Student ID: ");
+        String sid = sc.nextLine();
+
+        System.out.print("Enter Exam ID: ");
+        String eid = sc.nextLine();
+
+        Result r = findResult(sid, eid);
+        if (r == null) {
+            System.out.println("No result found.");
+            return;
+        }
+
+        System.out.println("Marks:");
+        for (Map.Entry<String, Double> e : r.getMarks().entrySet()) {
+            System.out.println(e.getKey() + ": " + e.getValue());
+        }
+        System.out.println("Total: " + r.getTotal());
+        System.out.println("Percentage: " + r.getPercentage());
+        System.out.println("Grade: " + r.getGrade());
+    }
+
+    // -------------------- TOPPER LIST --------------------
+
+    public void listTopper() {
+        System.out.print("Enter Exam ID: ");
+        String eid = sc.nextLine();
+
+        List<Result> filtered = new ArrayList<>();
+        for (Result r : results) {
+            if (r.getExamId().equals(eid)) filtered.add(r);
+        }
+
+        if (filtered.isEmpty()) {
+            System.out.println("No results found.");
+            return;
+        }
+
+        filtered.sort((a, b) -> Double.compare(b.getPercentage(), a.getPercentage()));
+
+        Result top = filtered.get(0);
+        Student s = students.get(top.getStudentId());
+
+        System.out.println("Topper:");
+        System.out.println(s + " | Percentage: " + top.getPercentage() + " | Grade: " + top.getGrade());
+    }
+}
+
+MainApp.java
+import java.util.*;
+
+public class MainApp {
+
+    public static void main(String[] args) {
+
+        ExamManager manager = new ExamManager();
+        Scanner sc = new Scanner(System.in);
+
+        while (true) {
+            System.out.println("\n====== STUDENT EXAM MANAGEMENT ======");
+            System.out.println("1. Add Student");
+            System.out.println("2. View Students");
+            System.out.println("3. Add Exam");
+            System.out.println("4. View Exams");
+            System.out.println("5. Enter Marks");
+            System.out.println("6. View Student Result");
+            System.out.println("7. View Topper");
+            System.out.println("8. Exit");
+            System.out.print("Enter Choice: ");
+
+            int choice = Integer.parseInt(sc.nextLine());
+
+            switch (choice) {
+                case 1 -> manager.addStudent();
+                case 2 -> manager.viewStudents();
+                case 3 -> manager.addExam();
+                case 4 -> manager.viewExams();
+                case 5 -> manager.enterMarks();
+                case 6 -> manager.viewStudentResult();
+                case 7 -> manager.listTopper();
+                case 8 -> {
+                    System.out.println("Exiting...");
+                    return;
+                }
+                default -> System.out.println("Invalid choice. Try again.");
+            }
+        }
+    }
+
+Writing
